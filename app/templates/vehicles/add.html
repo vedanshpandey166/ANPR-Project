@@ -1,0 +1,116 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="row justify-content-center animate-in">
+    <div class="col-lg-8 col-xl-7">
+        <div class="card-premium p-4 p-lg-5 shadow-2xl border-zinc-800">
+            <!-- Header Group -->
+            <div class="d-flex align-items-center justify-content-between mb-5">
+                <div>
+                    <h2 class="h3 fw-bold mb-1">Node Registration</h2>
+                    <p class="text-zinc-500 small uppercase fw-bold tracking-wider mb-0">Link a new mobile node to the authorization matrix</p>
+                </div>
+                <div class="d-inline-flex p-3 rounded-xl bg-amber-500 bg-opacity-10 border border-amber-500 border-opacity-20">
+                    <i data-lucide="plus-square" class="text-amber-500" style="width: 28px; height: 28px;"></i>
+                </div>
+            </div>
+            
+            <form method="POST" class="d-flex flex-column gap-5">
+                <!-- Data Cluster: Node Identity -->
+                <section>
+                    <div class="d-flex align-items-center gap-3 mb-4">
+                        <span class="badge-premium bg-amber-500 text-black border-none px-2 py-0 text-xs fw-bold">01 / NODE</span>
+                        <h5 class="small uppercase fw-bold mb-0 text-zinc-400">Identity Signature</h5>
+                    </div>
+                    
+                    <div class="row g-4">
+                        <div class="col-md-6">
+                            <label class="text-zinc-500 x-small uppercase fw-bold mb-1">Registration Plate</label>
+                            <input type="text" name="number_plate" class="input-premium" value="{{ prefill_plate }}" placeholder="e.g. MH12AB1234" required autofocus>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="text-zinc-500 x-small uppercase fw-bold mb-1">Chassis Architecture</label>
+                            <select name="vehicle_type" class="input-premium form-select">
+                                <option value="Car">Automobile (Car)</option>
+                                <option value="Bike">Cycle (Bike)</option>
+                                <option value="SUV">SUV Platform</option>
+                                <option value="EV">Electric Node (EV)</option>
+                                <option value="Commercial">Commercial/Heavy</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="text-zinc-500 x-small uppercase fw-bold mb-1">Brand & Model</label>
+                            <input type="text" name="brand_model" class="input-premium" placeholder="e.g. Honda City">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="text-zinc-500 x-small uppercase fw-bold mb-1">Spectral Color</label>
+                            <input type="text" name="color" class="input-premium" placeholder="e.g. Midnight Black">
+                        </div>
+                    </div>
+                </section>
+
+                <hr class="border-zinc-900 my-0">
+
+                <!-- Data Cluster: Authorization Link -->
+                <section>
+                    <div class="d-flex align-items-center gap-3 mb-4">
+                        <span class="badge-premium bg-amber-500 text-black border-none px-2 py-0 text-xs fw-bold">02 / AUTH</span>
+                        <h5 class="small uppercase fw-bold mb-0 text-zinc-400">Operator Linking</h5>
+                    </div>
+                    
+                    <div class="row g-4">
+                        <div class="col-md-6">
+                            <label class="text-zinc-500 x-small uppercase fw-bold mb-1">Operator Legal Name</label>
+                            <input type="text" name="driver_name" class="input-premium" placeholder="Full Identity Name" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="text-zinc-500 x-small uppercase fw-bold mb-1">Communication Email</label>
+                            <input type="email" name="driver_email" class="input-premium" placeholder="Required for node verification" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="text-zinc-500 x-small uppercase fw-bold mb-1">Operator Contact Protocol</label>
+                            <input type="text" name="driver_phone" class="input-premium" placeholder="+91-XXXXX-XXXXX" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="text-zinc-500 x-small uppercase fw-bold mb-1">ID Protocol Type</label>
+                            <select name="id_type" class="input-premium form-select">
+                                <option value="Aadhaar">Citizen ID (Aadhaar)</option>
+                                <option value="Driving License">Field License (DRL)</option>
+                                <option value="Pan Card">Global ID (PAN)</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="text-zinc-500 x-small uppercase fw-bold mb-1">Reference Sequence</label>
+                            <input type="text" name="id_reference" class="input-premium" placeholder="XXXX-XXXX-XXXX" required>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Commit Bundle -->
+                <div class="pt-4 border-top border-zinc-900">
+                    <button type="submit" class="btn-premium w-100 py-3 shadow-amber">
+                        <i data-lucide="activity" class="me-2" style="width: 20px;"></i> INITIALIZE NODE REGISTRATION
+                    </button>
+                    <div class="mt-4 p-3 bg-zinc-900 bg-opacity-40 rounded border border-zinc-800 text-center">
+                        <p class="text-zinc-500 x-small uppercase fw-bold mb-0 tracking-widest">Spectral encryption active. All data nodes are secured.</p>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<style>
+    .shadow-amber { box-shadow: 0 10px 40px -10px hsla(var(--primary), 0.5); }
+    .x-small { font-size: 0.65rem; }
+    .uppercase { text-transform: uppercase; letter-spacing: 0.1em; }
+</style>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+        lucide.createIcons();
+    });
+</script>
+{% endblock %}

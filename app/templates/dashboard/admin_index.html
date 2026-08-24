@@ -1,0 +1,282 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="row g-4 animate-in">
+    <!-- Header Section -->
+    <div class="col-12 d-flex align-items-end justify-content-between mb-2">
+        <div>
+            <h1 class="h3 fw-bold mb-1">Command Monitoring</h1>
+            <p class="text-zinc-400 small mb-0">Live spatial oversight and system performance</p>
+        </div>
+        <div class="d-flex gap-2">
+            <a href="{{ url_for('dashboard.admin_database') }}" class="btn-premium bg-zinc-900">
+                <i data-lucide="database" class="me-2" style="width: 18px;"></i> Central Database
+            </a>
+            <a href="{{ url_for('anpr.detect') }}" class="btn-premium">
+                <i data-lucide="scan-eye" class="me-2" style="width: 18px;"></i> Launch Scanner
+            </a>
+        </div>
+    </div>
+
+    <!-- Live Performance Nodes -->
+    <div class="col-md-3">
+        <div class="card-premium">
+            <div class="d-flex align-items-center justify-content-between mb-2">
+                <span class="text-zinc-400 small fw-medium uppercase">Active Nodes</span>
+                <i data-lucide="users" class="text-amber-500" style="width: 16px;"></i>
+            </div>
+            <div class="h2 fw-bold mb-0 text-amber-500">{{ stats.total_users }}</div>
+            <div class="text-zinc-500 x-small mt-2 uppercase fw-bold ls-tight">System Operators</div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card-premium">
+            <div class="d-flex align-items-center justify-content-between mb-2">
+                <span class="text-zinc-400 small fw-medium uppercase">Fleet Load</span>
+                <i data-lucide="truck" class="text-amber-500" style="width: 16px;"></i>
+            </div>
+            <div class="h2 fw-bold mb-0">{{ stats.load_percentage }}%</div>
+            <div class="text-zinc-500 x-small mt-2 uppercase fw-bold ls-tight">{{ stats.occupied_slots }} / 15 Slots Occupied</div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card-premium">
+            <div class="d-flex align-items-center justify-content-between mb-2">
+                <div class="dropdown">
+                    <button class="btn btn-link text-zinc-400 small fw-medium uppercase p-0 text-decoration-none d-flex align-items-center gap-1 dropdown-toggle" type="button" id="revenueDropdown" data-bs-toggle="dropdown" aria-expanded="false" style="box-shadow: none; outline: none;">
+                        <span id="revenueDropdownText">Accumulated (24H)</span>
+                    </button>
+                    <ul class="dropdown-menu dropdown-menu-dark bg-zinc-900 border-zinc-800 shadow-lg mt-2" aria-labelledby="revenueDropdown">
+                        <li><a class="dropdown-item x-small uppercase fw-bold text-zinc-400 revenue-option" href="#" data-val="daily">Accumulated (24H)</a></li>
+                        <li><a class="dropdown-item x-small uppercase fw-bold text-zinc-400 revenue-option" href="#" data-val="weekly">Accumulated (1 Week)</a></li>
+                        <li><a class="dropdown-item x-small uppercase fw-bold text-zinc-400 revenue-option" href="#" data-val="monthly">Accumulated (1 Month)</a></li>
+                        <li><hr class="dropdown-divider border-zinc-800 my-1"></li>
+                        <li><a class="dropdown-item x-small uppercase fw-bold text-amber-500 revenue-option" href="#" data-val="total">Total Till Now</a></li>
+                    </ul>
+                </div>
+                <i data-lucide="credit-card" class="text-amber-500" style="width: 16px;"></i>
+            </div>
+            <div class="h2 fw-bold mb-0 text-green-500" id="revenueDisplay">₹{{ "%.0f"|format(stats.daily_revenue) }}</div>
+            <div class="text-zinc-500 x-small mt-2 uppercase fw-bold ls-tight">Rate: 50 INR/HR</div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card-premium">
+            <div class="d-flex align-items-center justify-content-between mb-2">
+                <span class="text-zinc-400 small fw-medium uppercase">Security Layer</span>
+                <i data-lucide="shield-check" class="text-amber-500" style="width: 16px;"></i>
+            </div>
+            <div class="h2 fw-bold mb-0">OPTIMAL</div>
+            <div class="text-zinc-500 x-small mt-2 uppercase fw-bold ls-tight">Threat Level: NULL</div>
+        </div>
+    </div>
+
+    <!-- 3D Visualization Section -->
+    <div class="col-lg-8">
+        <div class="card-premium h-100 p-0 overflow-hidden position-relative border-zinc-800">
+            <div class="p-4 position-absolute top-0 start-0 w-100" style="z-index: 10; pointer-events: none;">
+                <div class="badge-premium d-inline-flex align-items-center gap-2">
+                    <span class="pulse-amber"></span> SPATIAL NODE MONITOR
+                </div>
+            </div>
+            
+            <div id="parking-lot-3d-container" class="three-container" style="height: 500px;"></div>
+            
+            <!-- Selection Overlay -->
+            <div id="slot-details-overlay" class="slot-overlay d-none animate-in">
+                <div class="p-4">
+                    <div class="d-flex align-items-center justify-content-between mb-4">
+                        <h4 class="mb-0 fw-bold" id="overlay-slot-number">SLOT-00</h4>
+                        <button class="btn btn-link p-0 text-zinc-500" id="close-overlay">
+                            <i data-lucide="x" style="width: 16px;"></i>
+                        </button>
+                    </div>
+                    
+                    <div class="mb-4">
+                        <label class="text-zinc-500 x-small uppercase fw-bold mb-1">STATUS</label>
+                        <div id="overlay-status-badge"></div>
+                    </div>
+                    
+                    <div id="overlay-vehicle-data">
+                        <div class="card-premium bg-zinc-900 border-zinc-800 p-3 mb-4">
+                            <label class="text-zinc-500 x-small uppercase fw-bold mb-1">SIGNATURE</label>
+                            <div class="h5 fw-bold text-amber-500 mb-0" id="overlay-plate">---</div>
+                        </div>
+                        <div class="d-grid gap-2">
+                            <form id="overlay-exit-form" action="{{ url_for('dashboard.exit_vehicle') }}" method="POST">
+                                <input type="hidden" name="plate" id="overlay-form-plate">
+                                <button type="submit" class="btn-premium w-100 py-2">INITIALIZE EXIT</button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Active Streams Sidebar -->
+    <div class="col-lg-4">
+        <div class="card-premium h-100 d-flex flex-column bg-zinc-950 bg-opacity-40">
+            <div class="p-1 mb-4 rounded-lg bg-zinc-900 d-inline-flex align-self-start">
+                <ul class="nav nav-pills gap-1" id="sidebarTabs" role="tablist">
+                    <li class="nav-item">
+                        <button class="nav-link active py-1 px-3 x-small fw-bold uppercase" data-bs-toggle="tab" data-bs-target="#tab-live-traffic">Sessions</button>
+                    </li>
+                    <li class="nav-item">
+                        <button class="nav-link py-1 px-3 x-small fw-bold uppercase" data-bs-toggle="tab" data-bs-target="#tab-live-alerts">Alerts</button>
+                    </li>
+                </ul>
+            </div>
+            
+            <div class="tab-content flex-grow-1 overflow-auto" id="sidebarTabsContent">
+                <!-- Sessions Tab -->
+                <div class="tab-pane fade show active" id="tab-live-traffic">
+                    {% for session in active_sessions[:10] %}
+                    <div class="d-flex align-items-center gap-3 mb-2 p-2 hover-bg-zinc rounded transition-all border border-transparent hover-border-zinc">
+                        <div class="badge-premium p-0 d-flex align-items-center justify-content-center" style="width: 32px; height: 32px; background-color: hsla(var(--primary), 0.1);">
+                            <i data-lucide="zap" class="text-amber-500" style="width: 14px;"></i>
+                        </div>
+                        <div>
+                            <div class="small fw-bold text-zinc-100">{{ session.vehicle_number }}</div>
+                            <div class="x-small text-zinc-500">Slot {{ session.slot.slot_number }} | Linked {{ ist_format(session.entry_time, '%I:%M %p') }}</div>
+                        </div>
+                    </div>
+                    {% else %}
+                    <div class="text-center py-5">
+                        <i data-lucide="layout-grid" class="text-zinc-800 mb-3" style="width: 48px; height: 48px;"></i>
+                        <div class="text-zinc-600 small">No Active Nodes</div>
+                    </div>
+                    {% endfor %}
+                </div>
+                
+                <!-- Alerts Tab -->
+                <div class="tab-pane fade" id="tab-live-alerts">
+                    {% for approval in approvals if approval.status == 'pending' %}
+                    <div class="card-premium bg-zinc-900 bg-opacity-50 border-zinc-800 p-3 mb-2 hover-border-amber transition-all shadow-lg">
+                        <div class="d-flex justify-content-between align-items-start mb-2">
+                            <span class="small fw-bold text-amber-500">{{ approval.vehicle.number_plate }}</span>
+                            <span class="pulse-amber"></span>
+                        </div>
+                        <div class="x-small text-zinc-300">{{ approval.approver_email }}</div>
+                        <div class="x-small text-zinc-500 mt-2">Requested {{ ist_format(approval.timestamp, '%I:%M:%S %p') }}</div>
+                    </div>
+                    {% else %}
+                    <div class="text-center py-5">
+                        <i data-lucide="shield-check" class="text-zinc-800 mb-3" style="width: 48px; height: 48px;"></i>
+                        <div class="text-zinc-600 small">System Layer Secure</div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+            
+            <div class="mt-4 pt-4 border-top border-zinc-800">
+                <a href="{{ url_for('dashboard.admin_database') }}#tab-history" class="text-zinc-500 hover-text-amber x-small uppercase fw-bold ls-tight d-flex align-items-center justify-content-between w-100">
+                    View Full History <i data-lucide="arrow-right" style="width: 14px;"></i>
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .nav-pills .nav-link { color: hsl(var(--muted-foreground)); border-radius: calc(var(--radius) - 2px); transition: all 0.2s; }
+    .nav-pills .nav-link.active { background-color: hsla(var(--primary), 0.1); color: hsl(var(--primary)); }
+    
+    .slot-overlay {
+        position: absolute; bottom: 1.5rem; right: 1.5rem; width: 280px;
+        background: hsla(var(--card), 0.9); backdrop-filter: blur(20px);
+        border: 1px solid hsl(var(--border)); border-radius: var(--radius);
+        z-index: 20; box-shadow: 0 25px 50px -12px rgba(0,0,0,0.5);
+    }
+    
+    .pulse-amber {
+        display: inline-block; width: 6px; height: 6px;
+        background-color: hsl(var(--primary)); border-radius: 50%;
+        animation: pulse 2s infinite;
+    }
+    @keyframes pulse {
+        0% { box-shadow: 0 0 0 0 rgba(255, 180, 0, 0.7); }
+        70% { box-shadow: 0 0 0 8px rgba(255, 180, 0, 0); }
+        100% { box-shadow: 0 0 0 0 rgba(255, 180, 0, 0); }
+    }
+
+    .hover-bg-zinc:hover { background-color: hsla(var(--accent), 0.4); }
+    .hover-border-zinc:hover { border-color: hsl(var(--border)); }
+    .hover-border-amber:hover { border-color: hsla(var(--primary), 0.5); }
+    .ls-tight { letter-spacing: -0.01em; }
+    .uppercase { text-transform: uppercase; letter-spacing: 0.05em; }
+</style>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/parking_lot_3d.js') }}"></script>
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+        const slotData = [
+            {% for data in slot_data_3d %}
+            { 
+                slot_number: "{{ data.slot_number }}", 
+                status: "{{ data.status }}", 
+                current_vehicle_number: "{{ data.current_vehicle_number }}",
+                vehicle_type: "{{ data.vehicle_type }}",
+                vehicle_color: "{{ data.vehicle_color }}"
+            }{% if not loop.last %},{% endif %}
+            {% endfor %}
+        ];
+        
+        const parkingLot = new ParkingLot3D('parking-lot-3d-container', slotData);
+
+        const overlay = document.getElementById('slot-details-overlay');
+        const overlaySlotNum = document.getElementById('overlay-slot-number');
+        const overlayStatus = document.getElementById('overlay-status-badge');
+        const overlayPlate = document.getElementById('overlay-plate');
+        const overlayVehicleData = document.getElementById('overlay-vehicle-data');
+        const formPlate = document.getElementById('overlay-form-plate');
+
+        window.addEventListener('slotSelected', (e) => {
+            const data = e.detail;
+            overlay.classList.remove('d-none');
+            overlaySlotNum.textContent = data.slot_number;
+            
+            if (data.status === 'OCCUPIED') {
+                overlayStatus.innerHTML = '<span class="badge-premium border-amber text-amber-500 bg-amber-500 bg-opacity-10 text-xs">BUSY</span>';
+                overlayPlate.textContent = data.current_vehicle_number || 'UNKNOWN';
+                formPlate.value = data.current_vehicle_number;
+                overlayVehicleData.classList.remove('d-none');
+            } else {
+                overlayStatus.innerHTML = '<span class="badge-premium border-zinc-700 text-zinc-400 text-xs">READY</span>';
+                overlayVehicleData.classList.add('d-none');
+            }
+        });
+
+        window.addEventListener('slotDeselected', () => overlay.classList.add('d-none'));
+        document.getElementById('close-overlay').addEventListener('click', () => parkingLot.resetCamera());
+        
+        lucide.createIcons();
+        
+        // Custom Dropdown Logic
+        const revenueDisplay = document.getElementById('revenueDisplay');
+        const revenueDropdownText = document.getElementById('revenueDropdownText');
+        const revenueOptions = document.querySelectorAll('.revenue-option');
+        
+        const revenueData = {
+            'daily': '₹{{ "%.0f"|format(stats.daily_revenue) }}',
+            'weekly': '₹{{ "%.0f"|format(stats.weekly_revenue) }}',
+            'monthly': '₹{{ "%.0f"|format(stats.monthly_revenue) }}',
+            'total': '₹{{ "%.0f"|format(stats.total_revenue) }}'
+        };
+        
+        revenueOptions.forEach(option => {
+            option.addEventListener('click', (e) => {
+                e.preventDefault();
+                const selectedVal = e.target.getAttribute('data-val');
+                const selectedText = e.target.textContent;
+                
+                // Update UI Display
+                revenueDropdownText.textContent = selectedText;
+                revenueDisplay.textContent = revenueData[selectedVal] || revenueData['daily'];
+            });
+        });
+    });
+</script>
+{% endblock %}

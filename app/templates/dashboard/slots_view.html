@@ -1,0 +1,127 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="row g-4 animate-in">
+    <!-- Header Section -->
+    <div class="col-12 d-flex align-items-center justify-content-between mb-2">
+        <div>
+            <h1 class="h3 fw-bold mb-1">Spatial Load Monitor</h1>
+            <p class="text-zinc-400 small mb-0">Real-time occupancy nodes and active session management</p>
+        </div>
+        <div class="d-flex gap-2">
+             <div class="badge-premium d-inline-flex align-items-center gap-2">
+                <span class="pulse-amber"></span> SYSTEM LIVE
+            </div>
+        </div>
+    </div>
+
+    <!-- Status Overview -->
+    <div class="col-md-4">
+        <div class="card-premium">
+            <label class="text-zinc-500 x-small uppercase fw-bold mb-3 d-block">Node Availability</label>
+            <div class="d-flex align-items-end justify-content-between">
+                <div>
+                    <div class="h2 fw-bold mb-0 text-amber-500">{{ slots|selectattr('status', 'equalto', 'AVAILABLE')|list|length }}</div>
+                    <div class="x-small text-zinc-500 uppercase">Available Slots</div>
+                </div>
+                <div class="text-end">
+                    <div class="h4 fw-bold mb-0 text-zinc-300">15</div>
+                    <div class="x-small text-zinc-500 uppercase">Total Capacity</div>
+                </div>
+            </div>
+            <div class="progress bg-zinc-900 mt-4" style="height: 4px;">
+                {% set occupied = slots|selectattr('status', 'equalto', 'OCCUPIED')|list|length %}
+                <div class="progress-bar bg-amber-500" style="width: {{ (occupied / 15 * 100) }}%"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Interactive Slot Grid -->
+    <div class="col-md-8">
+        <div class="card-premium h-100">
+            <label class="text-zinc-500 x-small uppercase fw-bold mb-4 d-block">Spatial Node Grid</label>
+            <div class="row row-cols-3 row-cols-md-5 g-3">
+                {% for slot in slots %}
+                <div class="col">
+                    <div class="p-3 rounded-lg border text-center transition-all slot-node {% if slot.status == 'OCCUPIED' %}border-amber-500 bg-amber-500 bg-opacity-10{% else %}border-zinc-800 bg-zinc-900 bg-opacity-40{% endif %}"
+                         title="{{ 'Occupied by ' ~ slot.current_vehicle_number if slot.status == 'OCCUPIED' else 'Available' }}">
+                        <div class="x-small fw-bold {{ 'text-amber-500' if slot.status == 'OCCUPIED' else 'text-zinc-500' }}">{{ slot.slot_number }}</div>
+                        <i data-lucide="{{ 'battery-charging' if slot.status == 'OCCUPIED' else 'circle' }}" 
+                           class="mt-2 {{ 'text-amber-500' if slot.status == 'OCCUPIED' else 'text-zinc-800' }}" 
+                           style="width: 16px;"></i>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Active Node Transitions (Table) -->
+    <div class="col-12 mt-4">
+        <div class="card-premium p-0 overflow-hidden border-zinc-800 shadow-2xl">
+            <div class="p-4 border-bottom border-zinc-900 bg-zinc-900 bg-opacity-30">
+                <h5 class="small uppercase fw-bold mb-0 text-zinc-400 d-flex align-items-center gap-2">
+                    <i data-lucide="activity" class="text-amber-500" style="width: 14px;"></i> Active Node Transitions
+                </h5>
+            </div>
+            <div class="table-responsive">
+                <table class="table table-dark table-hover align-middle mb-0">
+                    <thead>
+                        <tr class="text-zinc-500 x-small uppercase fw-bold bg-zinc-950 border-zinc-800">
+                            <th class="ps-4 border-0">Node Signature</th>
+                            <th class="border-0">Assigned Slot</th>
+                            <th class="border-0">Entry Timestamp</th>
+                            <th class="pe-4 text-end border-0">Command</th>
+                        </tr>
+                    </thead>
+                    <tbody class="small">
+                        {% for session in active_sessions %}
+                        <tr class="hover-bg-zinc border-zinc-900">
+                            <td class="ps-4 fw-bold text-amber-500">{{ session.vehicle_number }}</td>
+                            <td class="text-zinc-400 fw-medium">{{ session.slot.slot_number }}</td>
+                            <td class="text-zinc-500 x-small">{{ ist_format(session.entry_time, '%I:%M:%S %p') }}</td>
+                            <td class="pe-4 text-end">
+                                <form action="{{ url_for('dashboard.exit_vehicle') }}" method="POST" class="d-inline">
+                                    <input type="hidden" name="plate" value="{{ session.vehicle_number }}">
+                                    <button type="submit" class="btn btn-outline-danger btn-sm x-small fw-bold px-3 py-1 rounded-pill border-zinc-800 hover-bg-destructive">
+                                        INITIALIZE EXIT
+                                    </button>
+                                </form>
+                            </td>
+                        </tr>
+                        {% else %}
+                        <tr>
+                            <td colspan="4" class="text-center py-5">
+                                <div class="text-zinc-600 x-small uppercase fw-bold tracking-widest">No Active Nodes Detected</div>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .slot-node { transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); }
+    .slot-node:hover { transform: scale(1.05); cursor: help; }
+    .hover-bg-zinc:hover { background-color: hsla(var(--accent), 0.3); }
+    .hover-bg-destructive:hover { background-color: hsl(var(--destructive)) !important; color: white !important; border-color: transparent !important; }
+    
+    .pulse-amber { display: inline-block; width: 6px; height: 6px; background-color: hsl(var(--primary)); border-radius: 50%; animation: pulse 2s infinite; }
+    @keyframes pulse { 0% { box-shadow: 0 0 0 0 rgba(255, 180, 0, 0.7); } 70% { box-shadow: 0 0 0 8px rgba(255, 180, 0, 0); } 100% { box-shadow: 0 0 0 0 rgba(255, 180, 0, 0); } }
+    
+    .table-dark { --bs-table-bg: transparent; --bs-table-color: hsl(var(--foreground)); }
+    .x-small { font-size: 0.65rem; }
+    .uppercase { text-transform: uppercase; letter-spacing: 0.1em; }
+</style>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+        lucide.createIcons();
+    });
+</script>
+{% endblock %}

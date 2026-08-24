@@ -1,0 +1,142 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="row g-4 animate-in">
+    <!-- Header Section -->
+    <div class="col-12 d-flex align-items-center justify-content-between mb-2">
+        <div>
+            <h1 class="h3 fw-bold mb-1">Command Hub</h1>
+            <p class="text-zinc-500 small uppercase fw-bold tracking-wider mb-0">Agent Authorization: <span class="text-amber-500">{{ current_user.name }}</span></p>
+        </div>
+        <div class="d-flex gap-2">
+            <a href="{{ url_for('dashboard.add_vehicle') }}" class="btn-premium">
+                <i data-lucide="plus-circle" class="me-2" style="width: 18px;"></i> Link New Node
+            </a>
+            <a href="{{ url_for('dashboard.view_history') }}" class="btn-premium bg-zinc-900 border-zinc-800">
+                <i data-lucide="history" class="me-2" style="width: 18px;"></i> Session Logs
+            </a>
+        </div>
+    </div>
+
+    <!-- Main Operational Workspace -->
+    <div class="col-lg-8 order-lg-1">
+        <!-- FLEET REGISTRY HUB (TOP) -->
+        <section class="mb-5">
+            <div class="d-flex align-items-center justify-content-between mb-4">
+                <label class="text-zinc-400 x-small uppercase fw-bold tracking-widest d-flex align-items-center gap-2">
+                    <i data-lucide="layers" style="width: 12px;"></i> Fleet Registry Hub
+                </label>
+            </div>
+            
+            <div class="d-flex flex-nowrap overflow-x-auto pb-3 gap-3 custom-scrollbar">
+                {% for vehicle in vehicles %}
+                <div class="flex-shrink-0" style="width: 320px;">
+                    <div class="card-premium h-100 p-4 fleet-node shadow-lg">
+                        <div class="d-flex justify-content-between align-items-start mb-3">
+                            <div>
+                                <h4 class="h5 fw-bold text-zinc-100 mb-1">{{ vehicle.number_plate }}</h4>
+                                <span class="text-zinc-500 x-small uppercase">{{ vehicle.brand_model or 'GENERIC NODE' }}</span>
+                            </div>
+                            <span class="badge-premium {% if vehicle.status == 'approved' %}text-green-500 border-green-500{% elif vehicle.status == 'pending' %}text-warning border-warning{% else %}text-destructive border-destructive{% endif %} text-xs px-2 py-0">
+                                {{ vehicle.status|upper }}
+                            </span>
+                        </div>
+                        <div class="d-flex align-items-center gap-2 mb-4">
+                            <i data-lucide="info" class="text-amber-500" style="width: 12px;"></i>
+                            <span class="x-small text-zinc-500">{{ vehicle.color or 'Spectral' }} | {{ vehicle.vehicle_type or 'Node' }}</span>
+                        </div>
+                        <div class="d-grid">
+                            <a href="{{ url_for('dashboard.view_vehicle', plate=vehicle.number_plate) }}" class="btn btn-outline-premium small x-small py-2 fw-bold uppercase">View Profile Specs</a>
+                        </div>
+                    </div>
+                </div>
+                {% else %}
+                <div class="w-100">
+                    <div class="card-premium border-zinc-800 border-dashed py-5 text-center">
+                        <p class="text-zinc-600 small uppercase fw-bold mb-3">No Authorized Nodes Detected</p>
+                        <a href="{{ url_for('dashboard.add_vehicle') }}" class="btn-premium py-1 px-4">Register First Node</a>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </section>
+
+        <!-- ENTRY CHECK TERMINAL (BOTTOM) -->
+        <section>
+            <div class="card-premium p-0 overflow-hidden shadow-2xl border-zinc-800 bg-zinc-950">
+                <div class="p-4 border-bottom border-zinc-900 bg-zinc-900 bg-opacity-30 d-flex align-items-center justify-content-between">
+                    <h5 class="small uppercase fw-bold mb-0 text-zinc-400 d-flex align-items-center gap-2">
+                        <i data-lucide="scan-line" class="text-amber-500" style="width: 14px;"></i> Entry Check Terminal
+                    </h5>
+                    <span class="pulse-amber"></span>
+                </div>
+                <div class="p-4 p-lg-5">
+                    <p class="x-small text-zinc-500 mb-4 uppercase tracking-wider">Execute automated spectral scan for immediate parking authorization.</p>
+                    {% include 'anpr/_scanner_partial.html' %}
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <!-- Interactive Sidebar (Interaction Bot Console) -->
+    <div class="col-lg-4 order-lg-2">
+        <div class="card-premium h-100 p-0 overflow-hidden border-zinc-800 bg-black flex-column d-flex">
+            <div class="p-4 border-bottom border-zinc-900">
+                 <div class="badge-premium d-inline-flex align-items-center gap-2 text-xs">
+                    <i data-lucide="bot" style="width: 12px;"></i> AG-1 CYBER ASSISTANT
+                </div>
+            </div>
+            
+            <div id="bot-interaction-container" class="flex-grow-1 position-relative" style="min-height: 450px;">
+                <!-- Cyber Bot AG-1 Renders Here -->
+            </div>
+            
+            <div class="p-4 bg-zinc-900 bg-opacity-40 mt-auto border-top border-zinc-900">
+                <div class="d-flex align-items-center gap-3">
+                    <div class="p-2 rounded-full bg-amber-500 bg-opacity-10 text-amber-500">
+                        <i data-lucide="message-square" style="width: 14px;"></i>
+                    </div>
+                    <div>
+                        <div class="x-small text-zinc-500 uppercase fw-bold">Neural Feedback</div>
+                        <div class="small text-zinc-300">Interact with AG-1 for status reports.</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .fleet-node { border: 1px solid hsl(var(--border)); position: relative; transition: all 0.3s; }
+    .fleet-node:hover { transform: translateY(-3px); border-color: hsla(var(--primary), 0.4); box-shadow: 0 15px 30px -10px rgba(0,0,0,0.5); }
+    .fleet-node::before { content: ''; position: absolute; left: 0; top: 0; width: 3px; height: 100%; background: hsl(var(--primary)); opacity: 0; transition: opacity 0.3s; }
+    .fleet-node:hover::before { opacity: 1; }
+
+    .pulse-amber { display: inline-block; width: 6px; height: 6px; background-color: hsl(var(--primary)); border-radius: 50%; animation: pulse 2s infinite; }
+    @keyframes pulse { 0% { box-shadow: 0 0 0 0 rgba(255, 180, 0, 0.7); } 70% { box-shadow: 0 0 0 8px rgba(255, 180, 0, 0); } 100% { box-shadow: 0 0 0 0 rgba(255, 180, 0, 0); } }
+    
+    .x-small { font-size: 0.65rem; }
+    .uppercase { text-transform: uppercase; letter-spacing: 0.1em; }
+
+    .custom-scrollbar::-webkit-scrollbar { height: 10px; }
+    .custom-scrollbar::-webkit-scrollbar-track { background: rgba(24, 24, 27, 0.8); border-radius: 10px; border: 1px solid rgba(39, 39, 42, 1); }
+    .custom-scrollbar::-webkit-scrollbar-thumb { background: rgba(245, 158, 11, 0.5); border-radius: 10px; border: 2px solid rgba(24, 24, 27, 0.8); }
+    .custom-scrollbar::-webkit-scrollbar-thumb:hover { background: rgba(245, 158, 11, 0.8); }
+</style>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/cyber_bot.js') }}"></script>
+<script src="{{ url_for('static', filename='js/anpr.js') }}"></script>
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+        // Initialize Cyber Bot AG-1
+        const ag1 = new CyberBot('bot-interaction-container');
+        
+        // Auto-greet after delay
+        setTimeout(() => { if(ag1) ag1.speak(); }, 2000);
+
+        lucide.createIcons();
+    });
+</script>
+{% endblock %}

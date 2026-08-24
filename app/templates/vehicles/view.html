@@ -1,0 +1,180 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="row justify-content-center animate-in">
+    <div class="col-lg-10">
+        <div class="card-premium p-0 overflow-hidden border-zinc-800">
+            <!-- Header Section -->
+            <div class="p-4 p-lg-5 bg-zinc-900 bg-opacity-40 border-bottom border-zinc-800 d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-4">
+                <div>
+                    <div class="d-flex align-items-center gap-2 mb-2">
+                        <a href="{{ url_for('dashboard.index') }}" class="text-zinc-500 hover-text-amber transition-colors">
+                            <i data-lucide="chevron-left" style="width: 20px;"></i>
+                        </a>
+                        <h1 class="h3 fw-bold mb-0">Node Specification: <span class="text-amber-500">{{ vehicle.number_plate }}</span></h1>
+                    </div>
+                    <div class="d-flex gap-2">
+                        {% if vehicle.driver_email_verified %}
+                        <span class="badge-premium text-green-500 border-green-500 bg-green-500 bg-opacity-10 text-xs">VERIFIED LINK</span>
+                        {% else %}
+                        <span class="badge-premium text-warning border-warning bg-warning bg-opacity-10 text-xs">LINK PENDING</span>
+                        {% endif %}
+                        <span class="badge-premium border-zinc-700 text-zinc-400 text-xs">{{ vehicle.status|upper }}</span>
+                    </div>
+                </div>
+
+                <div class="d-flex gap-2">
+                    {% if can_edit %}
+                    <button class="btn-premium py-2 px-4" id="editToggleBtn" onclick="toggleEdit()">
+                        <i data-lucide="edit-3" class="me-2" style="width: 18px;"></i> Modify Specs
+                    </button>
+                    {% endif %}
+
+                    {% if vehicle.status != 'blocked' and vehicle.driver_email_verified %}
+                    <form action="{{ url_for('dashboard.request_entry') }}" method="POST" class="d-inline">
+                        <input type="hidden" name="plate" value="{{ vehicle.number_plate }}">
+                        <button type="submit" class="btn-premium bg-amber-500 text-black border-none py-2 px-4 shadow-amber">
+                            <i data-lucide="zap" class="me-2" style="width: 18px;"></i> Request Entry
+                        </button>
+                    </form>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Profile Data Area -->
+            <div class="p-4 p-lg-5">
+                <form method="POST" id="vehicleForm">
+                    <fieldset id="formFields" disabled>
+                        <div class="row g-5">
+                            <!-- Visual Spec -->
+                            <div class="col-md-4 order-md-2">
+                                <div class="card-premium h-100 bg-black bg-opacity-50 border-zinc-900 position-relative overflow-hidden">
+                                     <div class="p-3 position-absolute top-0 start-0">
+                                         <label class="text-zinc-600 x-small uppercase fw-bold">Spectral Preview</label>
+                                     </div>
+                                     <div id="spec-viewer-container" style="height: 250px;"></div>
+                                     <div class="p-3 text-center border-top border-zinc-900">
+                                         <div class="small fw-bold text-zinc-400">{{ vehicle.brand_model or 'SPEC_UNKNOWN' }}</div>
+                                         <div class="x-small text-zinc-600 uppercase">{{ vehicle.color or 'Spectral' }} Node</div>
+                                     </div>
+                                </div>
+                            </div>
+
+                            <!-- Form Data -->
+                            <div class="col-md-8 order-md-1">
+                                <!-- Section: Node Identity -->
+                                <div class="mb-5">
+                                    <h6 class="x-small text-amber-500 uppercase fw-bold mb-4 tracking-widest">01 / Fleet Data</h6>
+                                    <div class="row g-4">
+                                        <div class="col-md-6">
+                                            <label class="text-zinc-500 x-small uppercase fw-bold mb-1">Brand & Model Signature</label>
+                                            <input type="text" class="input-premium" name="brand_model" value="{{ vehicle.brand_model or '' }}" placeholder="e.g. Porsche Taycan">
+                                        </div>
+                                        <div class="col-md-6">
+                                            <label class="text-zinc-500 x-small uppercase fw-bold mb-1">Architecture Type</label>
+                                            <select class="input-premium form-select" name="vehicle_type">
+                                                <option value="Car" {% if vehicle.vehicle_type == 'Car' %}selected{% endif %}>Automobile (Car)</option>
+                                                <option value="Bike" {% if vehicle.vehicle_type == 'Bike' %}selected{% endif %}>Cycle (Bike)</option>
+                                                <option value="SUV" {% if vehicle.vehicle_type == 'SUV' %}selected{% endif %}>SUV Platform</option>
+                                                <option value="EV" {% if vehicle.vehicle_type == 'EV' %}selected{% endif %}>Electric Node (EV)</option>
+                                                <option value="Commercial" {% if vehicle.vehicle_type == 'Commercial' %}selected{% endif %}>Commercial / Heavy Vehicle</option>
+                                            </select>
+                                        </div>
+                                        <div class="col-md-12">
+                                            <label class="text-zinc-500 x-small uppercase fw-bold mb-1">Spectral Color Code</label>
+                                            <input type="text" class="input-premium" name="color" value="{{ vehicle.color or '' }}" placeholder="e.g. Midnight Black">
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Section: Owner Mapping -->
+                                <div class="mb-5">
+                                    <h6 class="x-small text-amber-500 uppercase fw-bold mb-4 tracking-widest">02 / Operator Mapping</h6>
+                                    <div class="row g-4">
+                                        <div class="col-md-6">
+                                            <label class="text-zinc-500 x-small uppercase fw-bold mb-1">Legal Operator Name</label>
+                                            <input type="text" class="input-premium" name="driver_name" value="{{ vehicle.driver_name }}" required>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <label class="text-zinc-500 x-small uppercase fw-bold mb-1">Communication Link (Phone)</label>
+                                            <input type="tel" class="input-premium" name="driver_phone" value="{{ vehicle.driver_phone }}" required>
+                                        </div>
+                                        <div class="col-12">
+                                            <label class="text-zinc-500 x-small uppercase fw-bold mb-1">Primary Auth Email</label>
+                                            <input type="email" class="input-premium" name="driver_email" value="{{ vehicle.driver_email }}" required>
+                                            <div class="mt-2 text-destructive x-small uppercase fw-bold d-none" id="emailWarning">
+                                                <i data-lucide="alert-triangle" class="me-1" style="width: 12px;"></i> Warning: Modifying this link will reset verification.
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Section: Identity Protocol -->
+                                <div>
+                                    <h6 class="x-small text-amber-500 uppercase fw-bold mb-4 tracking-widest">03 / Identity Protocol</h6>
+                                    <div class="row g-4">
+                                        <div class="col-md-6">
+                                            <label class="text-zinc-500 x-small uppercase fw-bold mb-1">Protocol Type</label>
+                                            <select class="input-premium form-select" name="id_type">
+                                                <option value="Aadhaar" {% if vehicle.id_type == 'Aadhaar' %}selected{% endif %}>Citizen ID (Aadhaar)</option>
+                                                <option value="Driving License" {% if vehicle.id_type == 'Driving License' %}selected{% endif %}>Field License (DRL)</option>
+                                                <option value="Pan Card" {% if vehicle.id_type == 'Pan Card' %}selected{% endif %}>Global ID (PAN)</option>
+                                            </select>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <label class="text-zinc-500 x-small uppercase fw-bold mb-1">Reference Hash</label>
+                                            <input type="text" class="input-premium" name="id_reference" value="{{ vehicle.id_reference or '' }}" placeholder="XXXX-XXXX-XXXX">
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Action Buttons -->
+                                <div id="saveBtnArea" class="mt-5 pt-4 border-top border-zinc-900 d-none animate-in">
+                                    <button type="submit" class="btn-premium px-5 py-2">COMMIT MODIFICATIONS</button>
+                                    <button type="button" class="btn btn-link text-zinc-500 x-small uppercase fw-bold ms-3" onclick="toggleEdit()">Abort Changes</button>
+                                </div>
+                            </div>
+                        </div>
+                    </fieldset>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .shadow-amber { box-shadow: 0 10px 30px -10px hsla(var(--primary), 0.5); }
+    .x-small { font-size: 0.65rem; }
+    .uppercase { text-transform: uppercase; letter-spacing: 0.05em; }
+</style>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/vehicle_renderer.js') }}"></script>
+<script>
+    function toggleEdit() {
+        const fieldset = document.getElementById('formFields');
+        const saveArea = document.getElementById('saveBtnArea');
+        const emailWarning = document.getElementById('emailWarning');
+        const btn = document.getElementById('editToggleBtn');
+
+        if (fieldset.disabled) {
+            fieldset.disabled = false;
+            saveArea.classList.remove('d-none');
+            emailWarning.classList.remove('d-none');
+            btn.innerHTML = '<i data-lucide="x" class="me-2" style="width:18px;"></i> Cancel Editing';
+        } else {
+            fieldset.disabled = true;
+            saveArea.classList.add('d-none');
+            emailWarning.classList.add('d-none');
+            btn.innerHTML = '<i data-lucide="edit-3" class="me-2" style="width:18px;"></i> Modify Specs';
+        }
+        lucide.createIcons();
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+        const viewer = new VehicleRenderer3D('spec-viewer-container', '{{ vehicle.color or "#f59e0b" }}', '{{ vehicle.vehicle_type or "Car" }}');
+        lucide.createIcons();
+    });
+</script>
+{% endblock %}

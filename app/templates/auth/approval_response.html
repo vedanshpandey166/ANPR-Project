@@ -1,0 +1,77 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="row justify-content-center mt-5">
+    <div class="col-md-6 text-center">
+        <div class="card shadow-lg">
+            <div class="card-body p-5">
+                {% if action == 'yes' or action == 'approved' %}
+                <div class="text-success mb-3 animation-scale-up">
+                    <i class="fas fa-check-circle fa-5x"></i>
+                </div>
+                <h2 class="text-success mb-3">ACCESS GRANTED</h2>
+                <p class="lead">The vehicle has been authorized to enter.</p>
+
+                {% elif action == 'no' or action == 'denied' %}
+                <div class="text-danger mb-3 animation-shake">
+                    <i class="fas fa-ban fa-5x"></i>
+                </div>
+                <h2 class="text-danger mb-3">ACCESS DENIED</h2>
+                <p class="lead">Entry request has been rejected.</p>
+
+                {% elif action == 'expired' %}
+                <div class="text-secondary mb-3">
+                    <i class="fas fa-hourglass-end fa-5x"></i>
+                </div>
+                <h2 class="text-secondary mb-3">REQUEST EXPIRED</h2>
+                <p class="lead">This authorization link has expired (Validity: 10 mins).</p>
+                <p>Please ask the user to request entry again.</p>
+
+                {% else %}
+                <div class="text-warning mb-3">
+                    <i class="fas fa-exclamation-circle fa-5x"></i>
+                </div>
+                <h2 class="text-warning mb-3">Status</h2>
+                <p class="lead">{{ message }}</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    @keyframes scale-up {
+        0% {
+            transform: scale(0);
+        }
+
+        100% {
+            transform: scale(1);
+        }
+    }
+
+    .animation-scale-up {
+        animation: scale-up 0.5s ease-out;
+    }
+
+    @keyframes shake {
+
+        0%,
+        100% {
+            transform: translateX(0);
+        }
+
+        25% {
+            transform: translateX(-10px);
+        }
+
+        75% {
+            transform: translateX(10px);
+        }
+    }
+
+    .animation-shake {
+        animation: shake 0.3s ease-in-out;
+    }
+</style>
+{% endblock %}

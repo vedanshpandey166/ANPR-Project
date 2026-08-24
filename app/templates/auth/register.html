@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="row justify-content-center align-items-center animate-in" style="min-height: 80vh;">
+    <div class="col-md-6 col-lg-5">
+        <div class="card-premium p-4 p-lg-5">
+            <div class="text-center mb-5">
+                <div class="d-inline-flex p-3 rounded-circle mb-4" style="background: hsla(var(--primary), 0.1); border: 1px solid hsla(var(--primary), 0.2);">
+                    <i data-lucide="user-plus" class="text-amber-500" style="width: 32px; height: 32px;"></i>
+                </div>
+                <h2 class="h3 fw-bold mb-1">New Operator Registry</h2>
+                <p class="text-zinc-500 small uppercase fw-bold tracking-wider">Join the Network Core</p>
+            </div>
+            
+            <form method="POST" class="d-flex flex-column gap-4">
+                <div class="row g-4">
+                    <div class="col-12">
+                        <label class="text-zinc-400 x-small uppercase fw-bold mb-1">Full Legal Name</label>
+                        <input type="text" name="name" class="input-premium" placeholder="John Doe" required>
+                    </div>
+                    <div class="col-12">
+                        <label class="text-zinc-400 x-small uppercase fw-bold mb-1">Official Email Node</label>
+                        <input type="email" name="email" class="input-premium" placeholder="john@agency.gov" required>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="text-zinc-400 x-small uppercase fw-bold mb-1">Secure Key</label>
+                        <input type="password" name="password" class="input-premium" placeholder="••••••••" required>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="text-zinc-400 x-small uppercase fw-bold mb-1">Confirm Key</label>
+                        <input type="password" name="confirm_password" class="input-premium" placeholder="••••••••" required>
+                    </div>
+                </div>
+                
+                <button type="submit" class="btn-premium w-100 py-2 mt-2">
+                    Request System Authorization
+                </button>
+            </form>
+
+            <div class="mt-5 pt-4 border-top border-zinc-800 text-center">
+                <span class="text-zinc-500 small">Already registered?</span>
+                <a href="{{ url_for('auth.login') }}" class="text-amber-500 text-decoration-none ms-2 small fw-bold hover-white">Access Terminal</a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

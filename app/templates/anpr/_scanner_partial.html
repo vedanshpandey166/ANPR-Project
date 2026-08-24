@@ -1,0 +1,114 @@
+<div class="card-premium h-100 flex-column d-flex shadow-2xl">
+    <div class="d-flex align-items-center justify-content-between mb-4">
+        <div class="d-flex align-items-center gap-2">
+            <i data-lucide="scan-line" class="text-amber-500"></i>
+            <h2 class="h4 fw-bold mb-0">Analysis Terminal</h2>
+        </div>
+        <div class="badge-premium d-inline-flex align-items-center gap-2 text-xs">
+            <span class="pulse-amber"></span> NEURAL LINK ACTIVE
+        </div>
+    </div>
+    
+    <ul class="nav nav-pills gap-2 mb-4" id="anprTabs" role="tablist">
+        <li class="nav-item">
+            <button class="nav-link active btn-outline-premium small py-1 px-4" id="manual-tab" data-bs-toggle="tab" data-bs-target="#manual">Input</button>
+        </li>
+        <li class="nav-item">
+            <button class="nav-link btn-outline-premium small py-1 px-4" id="upload-tab" data-bs-toggle="tab" data-bs-target="#upload">Upload</button>
+        </li>
+        <li class="nav-item">
+            <button class="nav-link btn-outline-premium small py-1 px-4" id="camera-tab" data-bs-toggle="tab" data-bs-target="#camera">Live Feed</button>
+        </li>
+    </ul>
+
+    <div class="tab-content flex-grow-1" id="anprTabsContent">
+        <!-- Manual -->
+        <div class="tab-pane fade show active" id="manual">
+            <div class="d-flex flex-column gap-3">
+                <label class="text-zinc-500 x-small uppercase fw-bold">Manual Plate ID Signature</label>
+                <div class="d-flex gap-2">
+                    <input type="text" class="input-premium flex-grow-1" id="manual_plate_input" placeholder="e.g. MH12AB1234">
+                    <button class="btn-premium px-4" onclick="processManual()">ANALYZE NODE</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Upload -->
+        <div class="tab-pane fade" id="upload">
+            <div class="d-flex flex-column gap-3">
+                <label class="text-zinc-500 x-small uppercase fw-bold">Spectral Image Data</label>
+                <div class="p-4 border border-dashed border-zinc-800 rounded-lg text-center bg-zinc-900 bg-opacity-30">
+                    <input class="input-premium mb-3" type="file" id="upload_image_input">
+                    <button class="btn-premium w-100" onclick="processUpload()">EXECUTE SPECTRAL SCAN</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Camera -->
+        <div class="tab-pane fade" id="camera">
+            <div class="anpr-camera-view mb-4 overflow-hidden rounded-lg position-relative border-zinc-800 border" style="background:#000;">
+                <video id="videoFeed" class="w-100" style="aspect-ratio: 16/9; object-fit: cover;" autoplay playsinline></video>
+                <div class="scanning-beam"></div>
+            </div>
+            <div class="d-flex gap-2">
+                <button class="btn-premium flex-grow-1" id="startCameraBtn" onclick="startCamera()">ENGAGE LENS</button>
+                <button class="btn-premium bg-destructive text-destructive-foreground flex-grow-1" id="stopCameraBtn" onclick="stopCamera()" style="display:none;">ABORT FEED</button>
+                <button class="btn-premium flex-grow-1" id="captureBtn" onclick="captureAndDetect()" style="display:none;">CAPTURE SAMPLE</button>
+            </div>
+        </div>
+    </div>
+    
+    <canvas id="canvas" style="display:none;"></canvas> <!-- Missing canvas for capture -->
+
+    <div id="loadingIndicator" class="mt-4 p-4 card-premium bg-zinc-900 border-zinc-800 text-center animate-in" style="display:none;">
+        <div class="spinner-border text-amber-500 mb-2" style="width: 1.5rem; height: 1.5rem;" role="status"></div>
+        <div class="x-small text-amber-500 uppercase fw-bold">Synchronizing with AI Neural Link...</div>
+    </div>
+
+    <!-- Result Projection Integration -->
+    <div id="anprResult" class="mt-4 pt-4 border-top border-zinc-800 animate-in" style="display:none;">
+        <div id="detectionStatus" class="mb-3"></div> <!-- Added missing status container -->
+        <div class="row align-items-end g-4">
+            <div class="col-md-5">
+                <label class="text-zinc-500 x-small uppercase fw-bold mb-2">RAW Sample Data</label>
+                <div class="card-premium bg-zinc-900 border-zinc-800 p-3">
+                    <div class="h3 fw-bold text-amber-500 mb-0" id="rawTextDisplay">---</div>
+                </div>
+            </div>
+            <div class="col-md-7">
+                <label class="text-zinc-500 x-small uppercase fw-bold mb-2">Verified Plate Node</label>
+                <input type="text" class="input-premium fs-4 fw-bold mb-3 border-amber-500 border-opacity-50" id="correctedTextDisplay">
+                <button class="btn-premium w-100 py-3 fw-bold" onclick="confirmPlate()">
+                    <i data-lucide="shield-check" class="me-2" style="width:20px;"></i> EXECUTE AUTHORIZATION
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .scanning-beam {
+        position: absolute;
+        top: 0; left: 0; width: 100%; height: 2px;
+        background: hsl(var(--primary));
+        box-shadow: 0 0 15px hsl(var(--primary)), 0 0 30px hsla(var(--primary), 0.5);
+        animation: scanMove 3s infinite linear;
+        z-index: 5;
+    }
+    @keyframes scanMove {
+        0% { top: 0%; }
+        50% { top: 100%; }
+        100% { top: 0%; }
+    }
+    .pulse-amber {
+        width: 6px; height: 6px; background-color: hsl(var(--primary)); border-radius: 50%;
+        animation: pulseSimple 2s infinite;
+    }
+    @keyframes pulseSimple {
+        0% { opacity: 0.5; }
+        50% { opacity: 1; }
+        100% { opacity: 0.5; }
+    }
+    .x-small { font-size: 0.65rem; }
+    .uppercase { text-transform: uppercase; letter-spacing: 0.1em; }
+</style>

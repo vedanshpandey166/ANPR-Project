@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="row justify-content-center animate-in">
+    <!-- Analysis Terminal -->
+    <div class="col-lg-8">
+        {% include 'anpr/_scanner_partial.html' %}
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/anpr.js') }}"></script>
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+        lucide.createIcons();
+    });
+
+    // Dummy version to prevent errors since 3D is removed
+    window.anprScanner = { setMode: () => {} };
+</script>
+{% endblock %}

@@ -1,0 +1,304 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="row g-4 animate-in">
+    <!-- Header Section -->
+    <div class="col-12 d-flex align-items-center justify-content-between mb-2">
+        <div>
+            <div class="d-flex align-items-center gap-2 mb-1">
+                <a href="{{ url_for('dashboard.admin_dashboard') }}" class="text-zinc-500 hover-text-amber transition-colors">
+                    <i data-lucide="chevron-left" style="width: 18px;"></i>
+                </a>
+                <h1 class="h3 fw-bold mb-0">Central Database</h1>
+            </div>
+            <p class="text-zinc-400 small mb-0">Comprehensive record management and system audits</p>
+        </div>
+        <div class="d-flex gap-2">
+            <a href="{{ url_for('dashboard.export_logs') }}" class="btn-premium">
+                <i data-lucide="download" class="me-2" style="width: 18px;"></i> Export Repository
+            </a>
+        </div>
+    </div>
+
+    <!-- Data Explorer Container -->
+    <div class="col-12">
+        <div class="card-premium p-0 overflow-hidden border-zinc-800">
+            <div class="row g-0">
+                <!-- Data Sidebar -->
+                <div class="col-md-3 border-end border-zinc-800 bg-zinc-900 bg-opacity-50">
+                    <div class="p-4">
+                        <label class="text-zinc-500 x-small uppercase fw-bold mb-3 d-block">System Nodes</thabel>
+                        <ul class="nav flex-column gap-2" id="dbTabs" role="tablist">
+                            <li class="nav-item">
+                                <button class="nav-link active db-nav-link" data-bs-toggle="tab" data-bs-target="#tab-operators">
+                                    <i data-lucide="users" class="me-3"></i> Operators
+                                </button>
+                            </li>
+                            <li class="nav-item">
+                                <button class="nav-link db-nav-link" data-bs-toggle="tab" data-bs-target="#tab-fleet">
+                                    <i data-lucide="truck" class="me-3"></i> Fleet Registry
+                                </button>
+                            </li>
+                            <li class="nav-item">
+                                <button class="nav-link db-nav-link" data-bs-toggle="tab" data-bs-target="#tab-history">
+                                    <i data-lucide="clock" class="me-3"></i> Session History
+                                </button>
+                            </li>
+                            <li class="nav-item">
+                                <button class="nav-link db-nav-link" data-bs-toggle="tab" data-bs-target="#tab-audit">
+                                    <i data-lucide="file-text" class="me-3"></i> Audit Repository
+                                </button>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Data Content Area -->
+                <div class="col-md-9" style="background: hsla(0,0%,0%,0.2);">
+                    <div class="tab-content p-4">
+                        <!-- Operators Tab -->
+                        <div class="tab-pane fade show active" id="tab-operators">
+                            <h4 class="fw-bold mb-4 h5">System Operators</h4>
+                            <div class="table-responsive">
+                                <table class="table table-dark table-hover align-middle">
+                                    <thead>
+                                        <tr class="text-zinc-500 x-small uppercase fw-bold">
+                                            <th>Operator</th>
+                                            <th>Authentication</th>
+                                            <th>Role</th>
+                                            <th>Status</th>
+                                            <th class="text-end">Command</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody class="small">
+                                        {% for user in users %}
+                                        <tr>
+                                            <td>
+                                                <div class="fw-bold">{{ user.name }}</div>
+                                                <div class="x-small text-zinc-500">Node #{{ user.id }}</div>
+                                            </td>
+                                            <td class="text-zinc-400">{{ user.email }}</td>
+                                            <td>
+                                                <span class="badge-premium {% if user.role == 'admin' %}text-amber-500 border-amber-500 bg-amber-500 bg-opacity-10{% endif %} text-xs">
+                                                    {{ user.role|upper }}
+                                                </span>
+                                            </td>
+                                            <td>
+                                                <span class="badge-premium {% if user.status == 'active' %}text-green-500 border-green-500 bg-green-500 bg-opacity-10{% else %}text-destructive border-destructive bg-destructive bg-opacity-10{% endif %} text-xs">
+                                                    {{ user.status|upper }}
+                                                </span>
+                                            </td>
+                                            <td class="text-end">
+                                                {% if user.id != current_user.id %}
+                                                    <div class="dropdown">
+                                                        <button class="btn btn-link p-0 text-zinc-500" data-bs-toggle="dropdown">
+                                                            <i data-lucide="more-horizontal"></i>
+                                                        </button>
+                                                        <ul class="dropdown-menu dropdown-menu-dark bg-zinc-900 border-zinc-800 dropdown-menu-end p-2 shadow-xl">
+                                                            {% if user.status == 'active' %}
+                                                            <li><a class="dropdown-item x-small rounded mb-1" href="{{ url_for('dashboard.admin_user_action', user_id=user.id, action='block') }}">BLOCK ACCESS</a></li>
+                                                            {% else %}
+                                                            <li><a class="dropdown-item x-small rounded mb-1 text-green-400" href="{{ url_for('dashboard.admin_user_action', user_id=user.id, action='unblock') }}">RESTORE ACCESS</a></li>
+                                                            {% endif %}
+                                                            <li><hr class="dropdown-divider border-zinc-800"></li>
+                                                            <li><a class="dropdown-item x-small rounded text-destructive" href="{{ url_for('dashboard.admin_user_action', user_id=user.id, action='delete') }}" onclick="return confirm('Purge Node Data?')">PURGE RECORD</a></li>
+                                                        </ul>
+                                                    </div>
+                                                {% else %}
+                                                    <span class="x-small text-zinc-600 uppercase fw-bold">Active Self</span>
+                                                {% endif %}
+                                            </td>
+                                        </tr>
+                                        {% endfor %}
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+
+                        <!-- Fleet Registry Tab -->
+                        <div class="tab-pane fade" id="tab-fleet">
+                            <h4 class="fw-bold mb-4 h5">Fleet Registry</h4>
+                            <div class="table-responsive">
+                                <table class="table table-dark table-hover align-middle">
+                                    <thead>
+                                        <tr class="text-zinc-500 x-small uppercase fw-bold">
+                                            <th>Plate ID</th>
+                                            <th>Operator/Driver</th>
+                                            <th>Specs</th>
+                                            <th>Status</th>
+                                            <th class="text-end">Command</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody class="small">
+                                        {% for vehicle in vehicles %}
+                                        <tr>
+                                            <td class="fw-bold text-amber-500">{{ vehicle.number_plate }}</td>
+                                            <td>
+                                                <div>{{ vehicle.driver_name }}</div>
+                                                <div class="x-small text-zinc-500">{{ vehicle.driver_phone }}</div>
+                                            </td>
+                                            <td class="text-zinc-400 x-small uppercase">
+                                                {{ vehicle.brand_model or 'Unknown' }}<br>{{ vehicle.color or 'N/A' }} | {{ vehicle.vehicle_type or 'N/A' }}
+                                            </td>
+                                            <td>
+                                                <span class="badge-premium {% if vehicle.status == 'approved' %}text-green-500 border-green-500 bg-green-500 bg-opacity-10{% elif vehicle.status == 'blocked' %}text-destructive border-destructive bg-destructive bg-opacity-10{% else %}text-zinc-500 border-zinc-700{% endif %} text-xs">
+                                                    {{ vehicle.status|upper }}
+                                                </span>
+                                            </td>
+                                            <td class="text-end">
+                                                <div class="dropdown">
+                                                    <button class="btn btn-link p-0 text-zinc-500" data-bs-toggle="dropdown">
+                                                        <i data-lucide="more-horizontal"></i>
+                                                    </button>
+                                                    <ul class="dropdown-menu dropdown-menu-dark bg-zinc-900 border-zinc-800 dropdown-menu-end p-2 shadow-xl">
+                                                        {% if vehicle.status == 'pending' %}
+                                                        <li><a class="dropdown-item x-small rounded mb-1 text-green-400" href="{{ url_for('dashboard.admin_vehicle_action', vehicle_id=vehicle.id, action='approve') }}">AUTHORIZE</a></li>
+                                                        {% endif %}
+                                                        {% if vehicle.status != 'blocked' %}
+                                                        <li><a class="dropdown-item x-small rounded mb-1 text-warning" href="{{ url_for('dashboard.admin_vehicle_action', vehicle_id=vehicle.id, action='block') }}">BLOCK PLATE</a></li>
+                                                        {% else %}
+                                                        <li><a class="dropdown-item x-small rounded mb-1 text-green-400" href="{{ url_for('dashboard.admin_vehicle_action', vehicle_id=vehicle.id, action='unblock') }}">RESTORE PLATE</a></li>
+                                                        {% endif %}
+                                                        <li><hr class="dropdown-divider border-zinc-800"></li>
+                                                        <li><a class="dropdown-item x-small rounded text-destructive" href="{{ url_for('dashboard.admin_vehicle_action', vehicle_id=vehicle.id, action='delete') }}" onclick="return confirm('Purge Vehicle History?')">PURGE DATA</a></li>
+                                                    </ul>
+                                                </div>
+                                            </td>
+                                        </tr>
+                                        {% endfor %}
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+
+                        <!-- Session History Tab -->
+                        <div class="tab-pane fade" id="tab-history">
+                            <h4 class="fw-bold mb-4 h5">Session History</h4>
+                            <div class="table-responsive">
+                                <table class="table table-dark table-hover align-middle">
+                                    <thead>
+                                        <tr class="text-zinc-500 x-small uppercase fw-bold">
+                                            <th>Plate</th>
+                                            <th>Timeline</th>
+                                            <th>Duration</th>
+                                            <th>Revenue</th>
+                                            <th>Status</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody class="small">
+                                        {% for session in all_sessions %}
+                                        <tr>
+                                            <td class="fw-bold">{{ session.vehicle_number }}</td>
+                                            <td>
+                                                <div class="x-small">IN: {{ ist_format(session.entry_time, '%d-%m-%Y %I:%M %p') }}</div>
+                                                <div class="x-small text-zinc-500">OUT: {{ ist_format(session.exit_time, '%I:%M %p') if session.exit_time else '---' }}</div>
+                                            </td>
+                                            <td>
+                                                {% if session.duration_minutes %}
+                                                    {{ session.duration_minutes }}m
+                                                {% else %}
+                                                    <span class="text-amber-500 x-small fw-bold">ACTIVE</span>
+                                                {% endif %}
+                                            </td>
+                                            <td class="fw-bold text-green-500">
+                                                {% if session.bill %}
+                                                    ₹{{ "%.2f"|format(session.bill.amount) }}
+                                                {% else %}
+                                                    ---
+                                                {% endif %}
+                                            </td>
+                                            <td>
+                                                <span class="badge-premium {% if session.status == 'ACTIVE' %}text-amber-500 border-amber-500 bg-amber-500 bg-opacity-10{% else %}text-zinc-400 border-zinc-700{% endif %} text-xs">
+                                                    {{ session.status }}
+                                                </span>
+                                            </td>
+                                        </tr>
+                                        {% endfor %}
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+
+                        <!-- Audit Repository Tab -->
+                        <div class="tab-pane fade" id="tab-audit">
+                            <div class="d-flex align-items-center justify-content-between mb-4">
+                                <h4 class="fw-bold mb-0 h5">Audit Repository</h4>
+                                <form id="auditFilter" class="d-flex gap-2 align-items-center">
+                                    <input type="date" name="start_date" class="input-premium py-1 px-2 border-zinc-800 x-small">
+                                    <span class="text-zinc-500 x-small">to</span>
+                                    <input type="date" name="end_date" class="input-premium py-1 px-2 border-zinc-800 x-small">
+                                    <button class="btn-premium py-1 px-3 small">FILTER</button>
+                                </form>
+                            </div>
+                            <div class="table-responsive" style="max-height: 500px;">
+                                <table class="table table-dark table-hover align-middle">
+                                    <thead>
+                                        <tr class="text-zinc-500 x-small uppercase fw-bold sticky-top bg-zinc-900 shadow-sm">
+                                            <th>Timestamp</th>
+                                            <th>Node</th>
+                                            <th>Operation</th>
+                                            <th>Metadata</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody class="small">
+                                        {% for log in logs %}
+                                        <tr class="border-zinc-800">
+                                            <td class="text-zinc-500 x-small">{{ ist_format(log.timestamp, '%m-%d %I:%M:%S %p') }}</td>
+                                            <td><span class="badge-premium text-xs border-zinc-700">{{ log.actor_type }}</span></td>
+                                            <td class="fw-bold text-amber-500">{{ log.action }}</td>
+                                            <td class="x-small text-zinc-400 text-truncate" style="max-width: 300px;" title="{{ log.details }}">
+                                                {{ log.details }}
+                                            </td>
+                                        </tr>
+                                        {% endfor %}
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .db-nav-link {
+        width: 100%;
+        text-align: left;
+        padding: 0.875rem 1rem;
+        background: transparent;
+        color: hsl(var(--muted-foreground));
+        border: 1px solid transparent;
+        border-radius: var(--radius);
+        transition: all 0.2s;
+        font-size: 0.875rem;
+        font-weight: 500;
+        display: flex;
+        align-items: center;
+    }
+    .db-nav-link:hover {
+        background: hsla(var(--accent), 0.5);
+        color: hsl(var(--foreground));
+    }
+    .db-nav-link.active {
+        background: hsla(var(--primary), 0.1);
+        color: hsl(var(--primary));
+        border-color: hsla(var(--primary), 0.5);
+    }
+    
+    .table-dark { --bs-table-bg: transparent; --bs-table-color: hsl(var(--foreground)); --bs-table-hover-bg: hsla(var(--accent), 0.3); }
+    .table > :not(caption) > * > * { padding: 1.25rem 0.75rem; }
+    
+    .dropdown-item:active { background-color: hsla(var(--primary), 0.2); color: hsl(var(--primary)); }
+    .sticky-top { top: -1rem; z-index: 10; padding-top: 1rem; }
+</style>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+        lucide.createIcons();
+    });
+</script>
+{% endblock %}

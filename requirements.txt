@@ -1,0 +1,12 @@
+flask
+flask-sqlalchemy
+flask-login
+flask-migrate
+flask-wtf
+email-validator
+requests
+python-dotenv
+groq
+mailjet-rest
+itsdangerous
+werkzeug
